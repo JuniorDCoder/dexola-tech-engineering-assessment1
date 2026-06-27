@@ -1,88 +1,67 @@
-# Engineering Assessment
+# Engineering Assessment — JuniorDCoder
 
-## 📝 Objective
+## What I did
 
-The goal of this assessment is to evaluate your ability to:
+I added a `GET /api/JuniorDCoderApiTest` endpoint that queries the **USDT (BEP-20) token contract** on BSC (BNB Smart Chain) using raw JSON-RPC calls via the provided `callRpc` helper.
 
-Work with Web3 technologies and integrate blockchain functionality into a decentralized application (dApp).
+### Data fetched from the blockchain
 
----
+- Latest block number (`eth_blockNumber`)
+- Token name, symbol, decimals, and total supply — read directly from the contract using `eth_call` with the appropriate function selectors
+- Contract's native BNB balance (`eth_getBalance`)
 
-## 📌 Task Instructions
+Everything is returned as JSON and also printed to the console.
 
-### 1. Create a New API Endpoint
+### Why BSC instead of Ethereum
 
-Add a new route in `src/index.js` named:
+I initially tried Ethereum but the Cloudflare RPC endpoint (`cloudflare-eth.com`) was timing out consistently. BSC is listed as a supported chain in the project and its public RPC works without issues, so I went with that instead. The USDT contract on BSC exposes the same ERC-20 interface so the logic is identical.
 
-```
-/api/[YourName]ApiTest
-```
+### Small fix in `getContract.js`
 
-### 2. Smart Contract Interaction
-
-- Select any **pre-deployed** or **public smart contract** (mainnet or testnet).
-- Fetch some data — balance, contract state, public variables, latest block number, etc.
-- Return the result as JSON through your new endpoint.
-
-> 💡 You can use the `callRpc` helper in `src/config/getContract.js` to make JSON-RPC calls to any supported chain — **no API key required**.
-
-### 3. Output
-
-- Return the fetched data as a JSON response.
-- Print the result to the console as well.
-- No UI or database persistence needed — just demonstrate successful data fetching.
+The original `callRpc` used `axios` which was causing connection timeouts on the second RPC call due to HTTP keep-alive reuse against these public nodes. I swapped it to Node's built-in `fetch` which handles connections more cleanly — same functionality, fewer issues.
 
 ---
 
-## ⚙️ Supported Chains (no key needed)
-
-| Chain     | Network         |
-|-----------|-----------------|
-| ethereum  | Ethereum Mainnet |
-| polygon   | Polygon Mainnet  |
-| bsc       | BNB Smart Chain  |
-| arbitrum  | Arbitrum One     |
-| avalanche | Avalanche C-Chain|
-| optimism  | Optimism         |
-| fantom    | Fantom Opera     |
-| xdai      | Gnosis Chain     |
-
-All RPC endpoints are free and public — no signup required.
-
----
-
-## 🚀 Quick Start
+## How to run
 
 ```bash
-# Install dependencies
 npm install
-
-# Start the server
 npm run dev
 ```
 
-The server starts on `http://localhost:3001` by default.
+The server will pick an available port and print it in the terminal (usually 3001).
+
+Then hit the endpoint:
+
+```
+curl http://localhost:3001/api/JuniorDCoderApiTest
+```
+
+or just open that URL in your browser.
+
+### Example response
+
+```json
+{
+  "chain": "BNB Smart Chain (BSC)",
+  "latestBlock": 106727517,
+  "contract": {
+    "address": "0x55d398326f99059fF775485246999027B3197955",
+    "name": "Tether USD",
+    "symbol": "USDT",
+    "decimals": 18,
+    "totalSupply": "9,184,992,229.794"
+  },
+  "contractBnbBalance": "0.000000 BNB",
+  "timestamp": "2026-06-27T18:46:03.760Z"
+}
+```
+
+The same output gets logged in the terminal.
 
 ---
 
-## 📤 Submission
+## Files changed
 
-Submit any one of:
-
-- A **short screen recording** showing the API call and console output
-- **Screenshots** of the terminal and API response
-- A **GitHub link** with your changes pushed
-
----
-
-## ⏰ Time Expectation
-
-Estimated: **30–60 minutes**
-
----
-
-## 📝 Notes
-
-- Use any Web3 library you prefer: `ethers.js`, `web3.js`, or plain `axios` with the `callRpc` helper.
-- Keep the code **clean and simple**.
-- Handle errors gracefully where possible.
+- `src/index.js` — added the `/api/JuniorDCoderApiTest` route
+- `src/config/getContract.js` — replaced `axios` with `fetch` in `callRpc`
