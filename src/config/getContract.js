@@ -1,5 +1,3 @@
-const axios = require('axios');
-
 const {
   EthMainnet, PolygonMainnet, BscMainnet, ArbitrumMainnet,
   Avalanche, Fantom, Harmony, Heco, Klay, Matic,
@@ -23,28 +21,23 @@ const RPC_URLS = {
   xdai:     xDai,
 };
 
-/**
- * Make a raw JSON-RPC call to a given chain.
- * @param {string} chain - Key from RPC_URLS (e.g. 'ethereum')
- * @param {string} method - JSON-RPC method (e.g. 'eth_blockNumber')
- * @param {Array}  params - Parameters for the method
- */
 const callRpc = async (chain, method, params = []) => {
   const url = RPC_URLS[chain];
   if (!url) throw new Error(`Unknown chain: ${chain}`);
 
-  const response = await axios.post(url, {
-    jsonrpc: '2.0',
-    method,
-    params,
-    id: 1,
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', method, params, id: 1 }),
   });
 
-  if (response.data.error) {
-    throw new Error(`RPC error: ${response.data.error.message}`);
+  const data = await response.json();
+
+  if (data.error) {
+    throw new Error(`RPC error: ${data.error.message}`);
   }
 
-  return response.data.result;
+  return data.result;
 };
 
 module.exports = { callRpc, RPC_URLS };
